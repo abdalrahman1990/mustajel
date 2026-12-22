@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">مستعجل</string>
+    <string name="copyright_owner_en">Blue Byte Company</string>
+    <string name="copyright_owner_ar">شركة بلو بايت</string>
+    <string name="license_status">UNLICENSED — Proprietary, All Rights Reserved</string>
+    <string name="copyright_footer_ar">© ٢٠٢٦ شركة بلو بايت • جميع الحقوق محفوظة (UNLICENSED)</string>
+    <string name="copyright_footer_en">© 2026 Blue Byte Company • All Rights Reserved (UNLICENSED)</string>
+</resources>

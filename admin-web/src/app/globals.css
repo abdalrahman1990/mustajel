@@ -1,0 +1,41 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-mist: #f5f8fa;
+  --card-top: #ffffff;
+  --card-bottom: #eef4f7;
+  --card-border: #d6e2ea;
+  --text-main: #0f1e28;
+  --text-muted: #536675;
+}
+
+.dark {
+  --bg-mist: #0a1217;
+  --card-top: #15242e;
+  --card-bottom: #101d25;
+  --card-border: #233845;
+  --text-main: #f1f6f9;
+  --text-muted: #99b0bf;
+}
+
+body {
+  background-color: var(--bg-mist);
+  color: var(--text-main);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+.clay-card {
+  background: linear-gradient(180deg, var(--card-top), var(--card-bottom));
+  border: 1px solid var(--card-border);
+  box-shadow:
+    0 12px 26px -12px rgba(11, 110, 79, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+.dark .clay-card {
+  box-shadow:
+    0 14px 30px -12px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}

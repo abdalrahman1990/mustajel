@@ -1,0 +1,67 @@
+services:
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: mostajel_db
+      MYSQL_USER: ${MYSQL_USER:-mostajel_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./app/src/main/assets/mysql:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u$$MYSQL_USER -p$$MYSQL_PASSWORD"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  rust-dispatch:
+    build:
+      context: ./rust-dispatch-service
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      RUST_DISPATCH_HOST: 0.0.0.0
+      RUST_DISPATCH_PORT: 8088
+      DATABASE_URL: mysql://${MYSQL_USER:-mostajel_user}:${MYSQL_PASSWORD}@mysql:3306/mostajel_db
+      INTERNAL_SERVICE_SECRET: ${INTERNAL_SERVICE_SECRET:?Set INTERNAL_SERVICE_SECRET (16+ chars) in .env}
+      ALLOWED_ORIGIN: ${APP_URL:-http://localhost:8000}
+    ports:
+      - "8088:8088"
+
+  admin-laravel:
+    build:
+      context: ./admin-laravel
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rust-dispatch:
+        condition: service_started
+    environment:
+      APP_ENV: production
+      APP_KEY: ${LARAVEL_APP_KEY:?Set LARAVEL_APP_KEY (base64:...) in .env}
+      APP_URL: ${APP_URL:-http://localhost:8000}
+      DB_CONNECTION: mysql
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_DATABASE: mostajel_db
+      DB_USERNAME: ${MYSQL_USER:-mostajel_user}
+      DB_PASSWORD: ${MYSQL_PASSWORD}
+      MOSTAJEL_RUST_URL: http://rust-dispatch:8088
+      INTERNAL_SERVICE_SECRET: ${INTERNAL_SERVICE_SECRET}
+      ADMIN_BOOTSTRAP_PASSCODE: ${ADMIN_BOOTSTRAP_PASSCODE:-}
+      SESSION_SECURE_COOKIE: ${SESSION_SECURE_COOKIE:-false}
+      CORS_ALLOWED_ORIGIN: ${APP_URL:-http://localhost:8000}
+    ports:
+      - "8000:8000"
+
+volumes:
+  mysql_data:

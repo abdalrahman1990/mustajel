@@ -1,0 +1,6 @@
+{
+  "name": "مستعجل",
+  "description": "On-demand fast home maintenance and car towing services platform in Saudi Arabia (Customer, Provider, and Admin). © 2026 Blue Byte Company (شركة بلو بايت). Proprietary UNLICENSED (All Rights Reserved).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

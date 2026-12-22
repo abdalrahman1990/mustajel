@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="navy_primary">#FF0B4F3A</color>
+    <color name="orange_action">#FF0D9488</color>
+    <color name="emergency_crimson">#FFDC2626</color>
+    <color name="green_success">#FF7AC142</color>
+    <color name="mist_background">#FFF9FBFA</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>
