@@ -192,6 +192,7 @@ class AdminDashboardController extends Controller
         ]);
 
         [$actor, $role] = $this->actor($request);
+        abort_unless($role->hasPermission('providers.review'), 403, 'Insufficient RBAC permission: providers.review');
         $this->actions->decideProvider($id, $validated['decision'], $validated['notes'], $actor->id, $role->admin_role, $request->ip());
 
         $targetTab = $validated['return_tab'] ?? 'providers';
@@ -206,6 +207,7 @@ class AdminDashboardController extends Controller
         ]);
 
         [$actor, $role] = $this->actor($request);
+        abort_unless($role->hasPermission('providers.review'), 403, 'Insufficient RBAC permission: providers.review');
         $this->actions->reviewProviderDocument(
             $providerId,
             $documentId,
@@ -224,6 +226,7 @@ class AdminDashboardController extends Controller
     public function verifyAllDocuments(Request $request, int $providerId): RedirectResponse
     {
         [$actor, $role] = $this->actor($request);
+        abort_unless($role->hasPermission('providers.review'), 403, 'Insufficient RBAC permission: providers.review');
         $updatedCount = $this->actions->verifyAllProviderDocuments(
             $providerId,
             $actor->id,
@@ -251,6 +254,7 @@ class AdminDashboardController extends Controller
         ]);
 
         [$actor, $role] = $this->actor($request);
+        abort_unless($role->hasPermission('services.manage'), 403, 'Insufficient RBAC permission: services.manage');
         $this->actions->createService($validated, $actor->id, $role->admin_role, $request->ip());
 
         return redirect()->route('admin.dashboard', ['tab' => 'services'])->with('status', 'Service added to catalog.');
@@ -263,6 +267,7 @@ class AdminDashboardController extends Controller
         ]);
 
         [$actor, $role] = $this->actor($request);
+        abort_unless($role->hasPermission('services.manage'), 403, 'Insufficient RBAC permission: services.manage');
         $this->actions->toggleService($slug, (bool) $validated['is_active'], $actor->id, $role->admin_role, $request->ip());
 
         return redirect()->route('admin.dashboard', ['tab' => 'services'])->with('status', 'Service availability updated.');
@@ -276,6 +281,7 @@ class AdminDashboardController extends Controller
         ]);
 
         [$actor, $role] = $this->actor($request);
+        abort_unless($role->hasPermission('disputes.resolve'), 403, 'Insufficient RBAC permission: disputes.resolve');
         $this->actions->resolveDispute($id, (float) $validated['refund_amount_sar'], $validated['resolution_note'], $actor->id, $role->admin_role, $request->ip());
 
         return redirect()->route('admin.dashboard', ['tab' => 'disputes'])->with('status', 'Dispute resolved and logged.');
@@ -290,6 +296,7 @@ class AdminDashboardController extends Controller
         ]);
 
         [$actor, $role] = $this->actor($request);
+        abort_unless($role->hasPermission('settings.manage'), 403, 'Insufficient RBAC permission: settings.manage');
         $this->actions->updateSettings(
             (int) $validated['default_commission_pct'],
             (int) $validated['sla_late_credit_pct'],
@@ -304,6 +311,8 @@ class AdminDashboardController extends Controller
 
     public function triggerWave(Request $request, int $orderId): RedirectResponse
     {
+        [, $role] = $this->actor($request);
+        abort_unless($role->hasPermission('dispatch.manage'), 403, 'Insufficient RBAC permission: dispatch.manage');
         $waveNo = (int) $request->input('wave_no', 1);
         $res = $this->rustClient->triggerDispatchWave($orderId, $waveNo);
 

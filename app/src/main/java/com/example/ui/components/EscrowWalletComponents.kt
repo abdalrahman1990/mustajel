@@ -323,7 +323,7 @@ fun PaymentGatewayBadgeRow(
               .background(badgeColor),
             contentAlignment = Alignment.Center,
           ) {
-            Icon(
+            SoftShadowIcon(
               imageVector = when (method) {
                 PaymentGatewayMethod.APPLE_PAY -> Icons.Filled.PhoneIphone
                 PaymentGatewayMethod.WALLET -> Icons.Filled.AccountBalanceWallet
@@ -331,7 +331,8 @@ fun PaymentGatewayBadgeRow(
               },
               contentDescription = method.labelEn,
               tint = Color.White,
-              modifier = Modifier.size(16.dp),
+              size = 16.dp,
+              shadowColor = Color.Black.copy(alpha = 0.30f),
             )
           }
           Column {
@@ -539,7 +540,13 @@ fun EscrowHoldCard(
               .defaultMinSize(minHeight = 48.dp)
               .testTag("btn_release_escrow_${hold.orderCode}"),
           ) {
-            Icon(Icons.Filled.CheckCircle, contentDescription = null, modifier = Modifier.size(16.dp))
+            SoftShadowIcon(
+              imageVector = Icons.Filled.CheckCircle,
+              contentDescription = null,
+              tint = Color.White,
+              size = 16.dp,
+              shadowColor = Color.Black.copy(alpha = 0.32f),
+            )
             Spacer(Modifier.width(6.dp))
             Text(
               text = if (isAr) "إفراج للمزود" else "Release Funds",
@@ -554,7 +561,13 @@ fun EscrowHoldCard(
               .defaultMinSize(minHeight = 48.dp)
               .testTag("btn_refund_escrow_${hold.orderCode}"),
           ) {
-            Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
+            SoftShadowIcon(
+              imageVector = Icons.Filled.Refresh,
+              contentDescription = null,
+              tint = MaterialTheme.colorScheme.primary,
+              size = 16.dp,
+              shadowColor = Color.Black.copy(alpha = 0.16f),
+            )
             Spacer(Modifier.width(6.dp))
             Text(
               text = if (isAr) "استرداد" else "Refund",
@@ -879,7 +892,13 @@ fun PaymentGatewayTopUpSheet(
         if (isBusy) {
           CircularProgressIndicator(modifier = Modifier.size(20.dp), color = Color.White, strokeWidth = 2.dp)
         } else {
-          Icon(Icons.Filled.Lock, contentDescription = null, modifier = Modifier.size(18.dp))
+          SoftShadowIcon(
+            imageVector = Icons.Filled.Lock,
+            contentDescription = null,
+            tint = Color.White,
+            size = 18.dp,
+            shadowColor = Color.Black.copy(alpha = 0.32f),
+          )
           Spacer(Modifier.width(8.dp))
           Text(
             text = if (isAr) {

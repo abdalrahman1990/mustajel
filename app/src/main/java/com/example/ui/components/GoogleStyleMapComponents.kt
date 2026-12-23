@@ -587,11 +587,13 @@ internal fun BoxScope.GoogleMapFloatingControls(
           .testTag("btn_map_recenter"),
       ) {
         Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-          Icon(
+          SoftShadowIcon(
             imageVector = Icons.Filled.MyLocation,
             contentDescription = if (isAr) "توسيط موقعي" else "Recenter map",
             tint = Color(0xFF1A73E8),
-            modifier = Modifier.size(20.dp),
+            shadowColor = Color(0xFF1A73E8).copy(alpha = 0.26f),
+            shadowOffsetY = 1.4.dp,
+            size = 20.dp,
           )
         }
       }
@@ -615,11 +617,13 @@ internal fun BoxScope.GoogleMapFloatingControls(
               .testTag("btn_map_zoom_in"),
           ) {
             Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-              Icon(
+              SoftShadowIcon(
                 imageVector = Icons.Filled.Add,
                 contentDescription = if (isAr) "تقريب الخريطة" else "Zoom in",
                 tint = if (radiusKm > 3) p.controlInk else p.controlInk.copy(alpha = 0.35f),
-                modifier = Modifier.size(20.dp),
+                shadowColor = Color.Black.copy(alpha = if (radiusKm > 3) 0.16f else 0.04f),
+                shadowOffsetY = 1.2.dp,
+                size = 20.dp,
               )
             }
           }
@@ -636,11 +640,13 @@ internal fun BoxScope.GoogleMapFloatingControls(
               .testTag("btn_map_zoom_out"),
           ) {
             Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-              Icon(
+              SoftShadowIcon(
                 imageVector = Icons.Filled.Remove,
                 contentDescription = if (isAr) "تبعيد الخريطة" else "Zoom out",
                 tint = if (radiusKm < 25) p.controlInk else p.controlInk.copy(alpha = 0.35f),
-                modifier = Modifier.size(20.dp),
+                shadowColor = Color.Black.copy(alpha = if (radiusKm < 25) 0.16f else 0.04f),
+                shadowOffsetY = 1.2.dp,
+                size = 20.dp,
               )
             }
           }

@@ -819,10 +819,12 @@ fun ProviderReviewsBottomSheet(
           onClick = onDismiss,
           modifier = Modifier.testTag("provider_reviews_sheet_close"),
         ) {
-          Icon(
+          SoftShadowIcon(
             imageVector = Icons.Filled.Close,
             contentDescription = if (isAr) "إغلاق المراجعات" else "Close reviews",
             tint = ext.mutedText,
+            size = 24.dp,
+            shadowColor = Color.Black.copy(alpha = 0.16f),
           )
         }
       }

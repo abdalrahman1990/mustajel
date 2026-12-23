@@ -39,6 +39,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -54,9 +55,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.data.local.AccountType
-import com.example.ui.components.Clay3DVectorIcon
 import com.example.ui.components.MostajelCopyrightFooter
 import com.example.ui.components.MostajelTopHeader
+import com.example.ui.components.SoftShadowIcon
 import com.example.ui.components.floatingClayShadow
 import com.example.ui.i18n.AppLang
 import com.example.ui.i18n.ArabicStrings
@@ -69,6 +70,7 @@ import com.example.ui.screens.AccountAuthorizationScreen
 import com.example.ui.screens.CustomerCheckoutScreen
 import com.example.ui.screens.CustomerDispatchRadarScreen
 import com.example.ui.screens.CustomerHomeScreen
+import com.example.ui.screens.CustomerLiveFleetScreen
 import com.example.ui.screens.CustomerLiveTrackingScreen
 import com.example.ui.screens.CustomerOrderConfirmScreen
 import com.example.ui.screens.CustomerOrdersScreen
@@ -91,6 +93,7 @@ object MostajelRoutes {
   const val CU_CONFIRM = "cu_confirm"
   const val CU_RADAR = "cu_radar"
   const val CU_TRACKING = "cu_tracking"
+  const val CU_LIVE_FLEET = "cu_live_fleet"
   const val CU_APPROVE_PRICE = "cu_approve_price"
   const val CU_CHECKOUT = "cu_checkout"
   const val CU_ORDERS = "cu_orders"
@@ -265,9 +268,13 @@ fun MostajelApp(
                     selected = isSelected,
                     onClick = { navController.navigate(tab.route) { launchSingleTop = true } },
                     icon = {
-                      Icon(
+                      SoftShadowIcon(
                         imageVector = tab.icon,
                         contentDescription = tab.label,
+                        tint = if (isSelected) activeColor else ext.mutedText,
+                        shadowColor = if (isSelected) activeColor.copy(alpha = 0.30f) else Color.Black.copy(alpha = 0.12f),
+                        shadowOffsetY = if (isSelected) 1.6.dp else 1.0.dp,
+                        size = if (isSelected) 24.dp else 22.dp,
                       )
                     },
                     label = {
@@ -308,16 +315,14 @@ fun MostajelApp(
                     selected = isSelected,
                     onClick = { navController.navigate(tab.route) { launchSingleTop = true } },
                     icon = {
-                      if (isSelected) {
-                        Clay3DVectorIcon(
-                          imageVector = tab.icon,
-                          contentDescription = tab.label,
-                          tint = activeColor,
-                          size = 25.dp,
-                        )
-                      } else {
-                        Icon(tab.icon, contentDescription = tab.label)
-                      }
+                      SoftShadowIcon(
+                        imageVector = tab.icon,
+                        contentDescription = tab.label,
+                        tint = if (isSelected) activeColor else ext.mutedText,
+                        shadowColor = if (isSelected) activeColor.copy(alpha = 0.30f) else Color.Black.copy(alpha = 0.12f),
+                        shadowOffsetY = if (isSelected) 1.6.dp else 1.0.dp,
+                        size = if (isSelected) 25.dp else 22.dp,
+                      )
                     },
                     label = { Text(tab.label, maxLines = 1) },
                     colors = NavigationRailItemDefaults.colors(
@@ -363,6 +368,19 @@ fun MostajelApp(
                       },
                       onOpenActiveOrder = { navController.navigate(MostajelRoutes.CU_TRACKING) },
                       onOpenOtpLogin = { navController.navigate(MostajelRoutes.SH_OTP_LOGIN) },
+                      onOpenLiveFleet = {
+                        navController.navigate(MostajelRoutes.CU_LIVE_FLEET) { launchSingleTop = true }
+                      },
+                    )
+                  }
+                  composable(MostajelRoutes.CU_LIVE_FLEET) {
+                    CustomerLiveFleetScreen(
+                      state = state,
+                      onRequestService = { slug ->
+                        vm.selectService(slug)
+                        navController.navigate(MostajelRoutes.CU_CONFIRM)
+                      },
+                      onBack = { navController.popBackStack() },
                     )
                   }
                   composable(MostajelRoutes.CU_CONFIRM) {

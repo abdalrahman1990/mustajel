@@ -1,4 +1,4 @@
--- Mosta'jel (مستعجل) MySQL 8.0 Migration V2: SAR Digital Escrow Wallet & Gateway Metadata
+-- Mosta'jel (مستعجل) MySQL 8.0 Migration V4: SAR Digital Escrow Wallet & Gateway Metadata
 -- Supports Mada, Apple Pay (Web/iOS token session), Card, and Wallet escrow settlements.
 -- Never stores full card numbers (PAN) or CVV values.
 

@@ -227,10 +227,12 @@ fun ProviderRatingBottomSheet(
           onClick = onDismiss,
           modifier = Modifier.testTag("rating_dismiss_button"),
         ) {
-          Icon(
+          SoftShadowIcon(
             imageVector = Icons.Filled.Close,
             contentDescription = if (isAr) "إغلاق نافذة التقييم" else "Close review dialog",
             tint = ext.mutedText,
+            size = 24.dp,
+            shadowColor = Color.Black.copy(alpha = 0.16f),
           )
         }
       }
@@ -285,16 +287,16 @@ fun ProviderRatingBottomSheet(
                   .semantics { contentDescription = starLabel }
                   .testTag("rating_star_$star"),
               ) {
-                Icon(
+                SoftShadowIcon(
                   imageVector = if (isSelected) Icons.Filled.Star else Icons.Outlined.StarBorder,
                   contentDescription = null,
                   tint = starTint,
-                  modifier = Modifier
-                    .size(36.dp)
-                    .graphicsLayer {
-                      scaleX = starScale
-                      scaleY = starScale
-                    },
+                  size = 36.dp,
+                  shadowColor = if (isSelected) ext.warningAmber.copy(alpha = 0.34f) else Color.Black.copy(alpha = 0.10f),
+                  modifier = Modifier.graphicsLayer {
+                    scaleX = starScale
+                    scaleY = starScale
+                  },
                 )
               }
             }
@@ -338,10 +340,12 @@ fun ProviderRatingBottomSheet(
               },
               leadingIcon = if (isTagSelected) {
                 {
-                  Icon(
+                  SoftShadowIcon(
                     imageVector = Icons.Filled.Check,
                     contentDescription = null,
-                    modifier = Modifier.size(16.dp),
+                    tint = ext.actionOrange,
+                    size = 16.dp,
+                    shadowColor = ext.actionOrange.copy(alpha = 0.25f),
                   )
                 }
               } else {

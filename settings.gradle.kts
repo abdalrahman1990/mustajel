@@ -24,4 +24,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "Mostajel"
 
+include(":shared")
 include(":app")

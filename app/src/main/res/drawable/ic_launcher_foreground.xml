@@ -1,52 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-
-    <!-- Sculpted Midnight-Emerald Ninja Hood Base -->
-    <path
-        android:fillColor="#072622"
-        android:pathData="M50.5,26.0 C64.8,26.0 73.2,33.4 73.2,45.5 L72.4,59.5 C71.8,67.6 61.2,77.8 52.2,80.4 C51.1,80.7 49.9,80.7 48.8,80.4 C39.8,77.8 29.2,67.6 28.6,59.5 L27.8,45.5 C27.8,33.4 36.2,26.0 50.5,26.0 Z" />
-
-    <!-- Dimensional Right Facet -->
-    <path
-        android:fillColor="#0B3630"
-        android:pathData="M50.5,26.0 C64.8,26.0 73.2,33.4 73.2,45.5 L72.4,59.5 C71.8,67.6 61.2,77.8 52.2,80.4 L50.5,80.6 Z" />
-
-    <!-- Deep Emerald Lower Face Mask (Fukumen) -->
-    <path
-        android:fillColor="#047857"
-        android:pathData="M28.5,58.0 L43.8,58.0 L50.5,54.4 L57.2,58.0 L72.5,58.0 L72.0,61.0 C71.0,68.2 60.8,77.8 52.2,80.4 C51.1,80.7 49.9,80.7 48.8,80.4 C40.2,77.8 30.0,68.2 29.0,61.0 Z" />
-
-    <!-- Mask Sunlit Right Facet -->
-    <path
-        android:fillColor="#059669"
-        android:pathData="M50.5,54.4 L57.2,58.0 L72.5,58.0 L72.0,61.0 C71.0,68.2 60.8,77.8 52.2,80.4 L50.5,80.6 Z" />
-
-    <!-- Deep Obsidian Eye Visor Cutout -->
-    <path
-        android:fillColor="#031412"
-        android:pathData="M31.6,46.6 L50.5,45.6 L69.4,46.6 L67.6,56.8 L56.8,56.8 L50.5,53.4 L44.2,56.8 L33.4,56.8 Z" />
-
-    <!-- Teal Headband & Twin Windswept Speed Ribbons -->
-    <path
-        android:fillColor="#0D9488"
-        android:pathData="M27.8,40.8 C35.8,38.8 65.2,38.8 73.2,40.8 L73.2,46.2 C65.2,44.6 35.8,44.6 27.8,46.2 Z" />
-    <path
-        android:fillColor="#14B8A6"
-        android:pathData="M71.5,40.8 C75.8,38.4 79.8,35.6 83.2,33.2 C81.4,37.8 77.8,41.6 72.4,43.8 Z" />
-    <path
-        android:fillColor="#0F766E"
-        android:pathData="M72.4,43.4 C76.6,43.8 80.2,44.8 83.4,46.6 C79.2,47.8 75.4,47.4 72.0,45.8 Z" />
-
-    <!-- Sharp Amber-Gold Ninja Eyes -->
-    <path
-        android:fillColor="#F59E0B"
-        android:pathData="M36.2,49.0 L46.6,52.0 L44.4,54.8 L37.0,52.8 Z" />
-    <path
-        android:fillColor="#F59E0B"
-        android:pathData="M64.8,49.0 L54.4,52.0 L56.6,54.8 L64.0,52.8 Z" />
-
-</vector>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:width="82dp"
+        android:height="82dp"
+        android:drawable="@drawable/img_mostajel_launcher_3d_1797944062886"
+        android:gravity="center" />
+</layer-list>

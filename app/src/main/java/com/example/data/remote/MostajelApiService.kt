@@ -110,6 +110,13 @@ interface MostajelApiService {
   suspend fun refundEscrowHold(
     @Path("orderCode") orderCode: String,
   ): Response<EscrowActionResponseDto>
+
+  // Real-Time Saudi Fleet Tracking (Rust/Laravel Dispatch Service parity)
+  @GET("dispatch/active-providers")
+  suspend fun getActiveProvidersTelemetry(
+    @Query("region") region: String? = null,
+    @Query("status") status: String? = null,
+  ): Response<ActiveProvidersRemoteResponseDto>
 }
 
 object ApiClientFactory {

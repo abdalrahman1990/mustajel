@@ -80,29 +80,14 @@ object RiyadhPlacesCatalog {
 }
 
 object GeoCalculator {
-  private const val EARTH_RADIUS_KM = 6371.0
+  fun haversineKm(lat1: Double, lng1: Double, lat2: Double, lng2: Double): Double =
+    com.mostajel.shared.domain.SharedGeoCalculator.haversineKm(lat1, lng1, lat2, lng2)
 
-  fun haversineKm(lat1: Double, lng1: Double, lat2: Double, lng2: Double): Double {
-    val dLat = Math.toRadians(lat2 - lat1)
-    val dLng = Math.toRadians(lng2 - lng1)
-    val a = sin(dLat / 2) * sin(dLat / 2) +
-      cos(Math.toRadians(lat1)) * cos(Math.toRadians(lat2)) *
-      sin(dLng / 2) * sin(dLng / 2)
-    val c = 2 * atan2(sqrt(a), sqrt(1 - a))
-    return ((EARTH_RADIUS_KM * c) * 10.0).roundToInt() / 10.0
-  }
+  fun calculateTowingRangeSar(baseFeeSar: Int, perKmSar: Int, distanceKm: Double): Pair<Int, Int> =
+    com.mostajel.shared.domain.SharedGeoCalculator.calculateTowingRangeSar(baseFeeSar, perKmSar, distanceKm)
 
-  fun calculateTowingRangeSar(baseFeeSar: Int, perKmSar: Int, distanceKm: Double): Pair<Int, Int> {
-    val distFee = (distanceKm * perKmSar).roundToInt()
-    val minSar = baseFeeSar + distFee
-    val maxSar = minSar + 55
-    return minSar to maxSar
-  }
-
-  fun estimateArrivalMinutes(distanceKm: Double, basePrepMins: Int = 5): Int {
-    val travelMins = (distanceKm * 2.4).roundToInt()
-    return (travelMins + basePrepMins).coerceIn(4, 55)
-  }
+  fun estimateArrivalMinutes(distanceKm: Double, basePrepMins: Int = 5): Int =
+    com.mostajel.shared.domain.SharedGeoCalculator.estimateArrivalMinutes(distanceKm, basePrepMins)
 }
 
 enum class DemandZoneCategory(val labelAr: String, val labelEn: String) {
@@ -184,6 +169,9 @@ data class OrderTransitionValidation(
  * - SLA Late Arrival Credit calculation
  */
 object OrderLifecycleEngine {
+  private fun OrderStatus.toShared(): com.mostajel.shared.domain.SharedOrderStatus =
+    com.mostajel.shared.domain.SharedOrderStatus.valueOf(name)
+
   fun validateTransition(
     currentStatus: OrderStatus,
     targetStatus: OrderStatus,
@@ -192,48 +180,19 @@ object OrderLifecycleEngine {
     beforePhotosCount: Int,
     afterPhotosCount: Int,
   ): OrderTransitionValidation {
-    if (targetStatus == OrderStatus.IN_PROGRESS) {
-      if (!priceApproved && currentStatus == OrderStatus.AWAITING_PRICE_APPROVAL) {
-        return OrderTransitionValidation(
-          allowed = false,
-          reasonAr = "لا يمكن بدء العمل قبل اعتماد العميل للتسعيرة النهائية.",
-          reasonEn = "Cannot start work before customer approves the final quote.",
-        )
-      }
-      if (serviceSlug == "towing" && beforePhotosCount < 1) {
-        return OrderTransitionValidation(
-          allowed = false,
-          reasonAr = "خدمة السطحة تتطلب إرفاق صورة واحدة على الأقل للمركبة قبل التحميل.",
-          reasonEn = "Car Towing requires at least 1 Before-Loading photo before starting work.",
-        )
-      }
-    }
-
-    if (targetStatus == OrderStatus.COMPLETED) {
-      if (!priceApproved) {
-        return OrderTransitionValidation(
-          allowed = false,
-          reasonAr = "يرجى اعتماد التسعيرة النهائية قبل إتمام الطلب.",
-          reasonEn = "Final quote must be approved before completing the order.",
-        )
-      }
-      if (serviceSlug == "towing" && afterPhotosCount < 1) {
-        return OrderTransitionValidation(
-          allowed = false,
-          reasonAr = "خدمة السطحة تتطلب إرفاق صورة واحدة على الأقل للمركبة بعد التنزيل قبل الإتمام.",
-          reasonEn = "Car Towing requires at least 1 After-Unloading photo before completion.",
-        )
-      }
-    }
-
-    return OrderTransitionValidation(allowed = true)
+    val res = com.mostajel.shared.domain.SharedOrderRulesEngine.validateTransition(
+      currentStatus = currentStatus.toShared(),
+      targetStatus = targetStatus.toShared(),
+      serviceSlug = serviceSlug,
+      priceApproved = priceApproved,
+      beforePhotosCount = beforePhotosCount,
+      afterPhotosCount = afterPhotosCount,
+    )
+    return OrderTransitionValidation(res.allowed, res.reasonAr, res.reasonEn)
   }
 
-  fun computeSlaLateCreditSar(finalTotalSar: Int, slaCreditPct: Int): Double {
-    val validTotal = finalTotalSar.coerceAtLeast(0)
-    val validPct = slaCreditPct.coerceIn(0, 50)
-    return ((validTotal * validPct) / 100.0 * 100.0).roundToInt() / 100.0
-  }
+  fun computeSlaLateCreditSar(finalTotalSar: Int, slaCreditPct: Int): Double =
+    com.mostajel.shared.domain.SharedOrderRulesEngine.computeSlaLateCreditSar(finalTotalSar, slaCreditPct)
 
   data class CheckoutBreakdown(
     val subtotalBeforeVatSar: Int,
@@ -249,21 +208,18 @@ object OrderLifecycleEngine {
     walletBalanceSar: Double,
     useWallet: Boolean,
   ): CheckoutBreakdown {
-    val safeTotal = grossTotalSar.coerceAtLeast(0)
-    val subtotal = (safeTotal / (1.0 + (vatPct / 100.0))).roundToInt()
-    val vat = (safeTotal - subtotal).coerceAtLeast(0)
-    val walletApplied = if (useWallet) {
-      minOf(walletBalanceSar.coerceAtLeast(0.0), safeTotal.toDouble())
-    } else {
-      0.0
-    }
-    val remaining = (safeTotal - walletApplied).coerceAtLeast(0.0)
+    val res = com.mostajel.shared.domain.SharedOrderRulesEngine.computeCheckoutBreakdown(
+      grossTotalSar = grossTotalSar,
+      vatPct = vatPct,
+      walletBalanceSar = walletBalanceSar,
+      useWallet = useWallet,
+    )
     return CheckoutBreakdown(
-      subtotalBeforeVatSar = subtotal,
-      vatSar = vat,
-      grossTotalSar = safeTotal,
-      walletAppliedSar = (walletApplied * 100.0).roundToInt() / 100.0,
-      remainingGatewayDueSar = (remaining * 100.0).roundToInt() / 100.0,
+      subtotalBeforeVatSar = res.subtotalBeforeVatSar,
+      vatSar = res.vatSar,
+      grossTotalSar = res.grossTotalSar,
+      walletAppliedSar = res.walletAppliedSar,
+      remainingGatewayDueSar = res.remainingGatewayDueSar,
     )
   }
 }

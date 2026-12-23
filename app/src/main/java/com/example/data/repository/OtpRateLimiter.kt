@@ -43,90 +43,29 @@ class OtpRateLimiter(
     data object NoActiveChallenge : VerifyResult()
   }
 
-  private val requestHistory = mutableMapOf<String, MutableList<Long>>()
-  private val challenges = mutableMapOf<String, ChallengeState>()
+  private val delegate = com.mostajel.shared.auth.SharedOtpRateLimiter(clockMillis = clockMillis)
 
-  fun normalizeSaudiPhone(raw: String): String? {
-    val digits = raw.filter { it.isDigit() }
-    val localNine = when {
-      digits.startsWith("9665") && digits.length == 12 -> digits.substring(3)
-      digits.startsWith("05") && digits.length == 10 -> digits.substring(1)
-      digits.startsWith("5") && digits.length == 9 -> digits
-      else -> return null
-    }
-    return "+966$localNine"
-  }
+  fun normalizeSaudiPhone(raw: String): String? = delegate.normalizeSaudiPhone(raw)
 
-  fun requestOtp(rawPhone: String, codeGenerator: () -> String = { "482910" }): SendResult {
-    val phoneE164 = normalizeSaudiPhone(rawPhone)
-      ?: return SendResult.InvalidPhone(
-        reasonAr = "أدخل رقم جوال سعودي صحيح يبدأ بـ 05 أو 5 (9 أرقام)",
-        reasonEn = "Enter a valid Saudi mobile number starting with 5 (9 digits)",
-      )
-
-    val now = clockMillis()
-    val existing = challenges[phoneE164]
-    if (existing != null && existing.lockedUntilMillis > now) {
-      val waitSec = ((existing.lockedUntilMillis - now) / 1000L).toInt().coerceAtLeast(1)
-      return SendResult.RateLimited(waitSec)
+  fun requestOtp(rawPhone: String, codeGenerator: () -> String = { "482910" }): SendResult =
+    when (val res = delegate.requestOtp(rawPhone, codeGenerator)) {
+      is com.mostajel.shared.auth.SharedOtpRateLimiter.SendResult.Sent ->
+        SendResult.Sent(res.phoneE164, res.remainingInWindow, res.ttlSeconds, res.devPreviewCode)
+      is com.mostajel.shared.auth.SharedOtpRateLimiter.SendResult.RateLimited ->
+        SendResult.RateLimited(res.retryAfterSeconds)
+      is com.mostajel.shared.auth.SharedOtpRateLimiter.SendResult.InvalidPhone ->
+        SendResult.InvalidPhone(res.reasonAr, res.reasonEn)
     }
 
-    val timestamps = requestHistory.getOrPut(phoneE164) { mutableListOf() }
-    timestamps.removeAll { now - it >= WINDOW_MS }
-
-    if (timestamps.size >= MAX_REQUESTS_PER_WINDOW) {
-      val oldest = timestamps.first()
-      val waitSec = (((oldest + WINDOW_MS) - now) / 1000L).toInt().coerceAtLeast(1)
-      return SendResult.RateLimited(waitSec)
+  fun verifyOtp(rawPhone: String, submittedCode: String): VerifyResult =
+    when (val res = delegate.verifyOtp(rawPhone, submittedCode)) {
+      is com.mostajel.shared.auth.SharedOtpRateLimiter.VerifyResult.Verified ->
+        VerifyResult.Verified(res.phoneE164)
+      is com.mostajel.shared.auth.SharedOtpRateLimiter.VerifyResult.Failed ->
+        VerifyResult.Failed(res.attemptsLeft, res.expired)
+      is com.mostajel.shared.auth.SharedOtpRateLimiter.VerifyResult.Locked ->
+        VerifyResult.Locked(res.retryAfterSeconds)
+      com.mostajel.shared.auth.SharedOtpRateLimiter.VerifyResult.NoActiveChallenge ->
+        VerifyResult.NoActiveChallenge
     }
-
-    timestamps.add(now)
-    val code = codeGenerator()
-    challenges[phoneE164] = ChallengeState(
-      phoneE164 = phoneE164,
-      code = code,
-      expiresAtMillis = now + CHALLENGE_TTL_MS,
-      wrongAttempts = 0,
-      lockedUntilMillis = 0L,
-    )
-    return SendResult.Sent(
-      phoneE164 = phoneE164,
-      remainingInWindow = (MAX_REQUESTS_PER_WINDOW - timestamps.size).coerceAtLeast(0),
-      ttlSeconds = (CHALLENGE_TTL_MS / 1000L).toInt(),
-      devPreviewCode = code,
-    )
-  }
-
-  fun verifyOtp(rawPhone: String, submittedCode: String): VerifyResult {
-    val phoneE164 = normalizeSaudiPhone(rawPhone) ?: return VerifyResult.NoActiveChallenge
-    val challenge = challenges[phoneE164] ?: return VerifyResult.NoActiveChallenge
-    val now = clockMillis()
-
-    if (challenge.lockedUntilMillis > now) {
-      val waitSec = ((challenge.lockedUntilMillis - now) / 1000L).toInt().coerceAtLeast(1)
-      return VerifyResult.Locked(waitSec)
-    }
-
-    if (now > challenge.expiresAtMillis) {
-      return VerifyResult.Failed(attemptsLeft = 0, expired = true)
-    }
-
-    if (submittedCode.trim() == challenge.code) {
-      challenges.remove(phoneE164)
-      return VerifyResult.Verified(phoneE164)
-    }
-
-    val nextWrong = challenge.wrongAttempts + 1
-    return if (nextWrong >= MAX_WRONG_ATTEMPTS) {
-      val lockedUntil = now + WINDOW_MS
-      challenges[phoneE164] = challenge.copy(
-        wrongAttempts = nextWrong,
-        lockedUntilMillis = lockedUntil,
-      )
-      VerifyResult.Locked((WINDOW_MS / 1000L).toInt())
-    } else {
-      challenges[phoneE164] = challenge.copy(wrongAttempts = nextWrong)
-      VerifyResult.Failed(attemptsLeft = MAX_WRONG_ATTEMPTS - nextWrong)
-    }
-  }
 }

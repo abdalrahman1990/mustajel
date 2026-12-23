@@ -62,6 +62,7 @@ import com.example.ui.components.ProviderReviewDirectory
 import com.example.ui.components.ProviderStatusPill
 import com.example.ui.components.SecondaryOutlineButton
 import com.example.ui.components.Service3DIcon
+import com.example.ui.components.SoftShadowIcon
 import com.example.ui.components.SubScreenHeader
 import com.example.ui.components.floatingClayShadow
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -712,7 +713,13 @@ fun ProviderQuoteBuilderScreen(
                 Text("${item.amountSar} ${strings.currencySar}", style = MaterialTheme.typography.titleSmall)
                 if (draftItems.size > 1) {
                   IconButton(onClick = { draftItems.removeAt(index) }, modifier = Modifier.size(32.dp)) {
-                    Icon(Icons.Filled.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))
+                    SoftShadowIcon(
+                      imageVector = Icons.Filled.Delete,
+                      contentDescription = null,
+                      tint = MaterialTheme.colorScheme.error,
+                      size = 18.dp,
+                      shadowColor = MaterialTheme.colorScheme.error.copy(alpha = 0.24f),
+                    )
                   }
                 }
               }

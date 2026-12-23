@@ -1,10 +1,12 @@
 package com.example.ui.components
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -14,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -23,10 +26,15 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.example.R
 import kotlin.math.cos
+import kotlin.math.max
 import kotlin.math.sin
 
 // Harmonious Analogous Cool 3D Clay Palette
@@ -147,11 +155,108 @@ fun Clay3DVectorIcon(
   }
 }
 
+/**
+ * Renders any Material ImageVector with a genuine soft, feathered drop shadow
+ * using a subtle radial ambient halo and two translucent offset silhouette layers.
+ * Safe across all Android API levels and JVM/Robolectric rendering.
+ */
+@Composable
+fun SoftShadowIcon(
+  imageVector: ImageVector,
+  contentDescription: String?,
+  tint: Color,
+  modifier: Modifier = Modifier,
+  size: Dp = 24.dp,
+  shadowColor: Color = Color.Black.copy(alpha = 0.20f),
+  shadowOffsetX: Dp = 0.dp,
+  shadowOffsetY: Dp = 1.6.dp,
+  ambientHalo: Boolean = true,
+) {
+  val hasShadow = shadowColor.alpha > 0.005f
+  Box(
+    modifier = modifier
+      .size(size)
+      .then(
+        if (hasShadow && ambientHalo) {
+          Modifier.drawBehind {
+            val haloAlpha = (shadowColor.alpha * 0.42f).coerceIn(0f, 0.30f)
+            val center = Offset(
+              x = (this.size.width * 0.5f) + shadowOffsetX.toPx() * 0.5f,
+              y = (this.size.height * 0.5f) + shadowOffsetY.toPx() * 0.85f,
+            )
+            val radius = max(this.size.width, this.size.height) * 0.68f
+            drawCircle(
+              brush = Brush.radialGradient(
+                colors = listOf(
+                  shadowColor.copy(alpha = haloAlpha),
+                  shadowColor.copy(alpha = haloAlpha * 0.35f),
+                  Color.Transparent,
+                ),
+                center = center,
+                radius = radius,
+              ),
+              radius = radius,
+              center = center,
+            )
+          }
+        } else {
+          Modifier
+        },
+      ),
+    contentAlignment = Alignment.Center,
+  ) {
+    if (hasShadow) {
+      // Wide feathered outer shadow silhouette
+      Icon(
+        imageVector = imageVector,
+        contentDescription = null,
+        tint = shadowColor.copy(alpha = (shadowColor.alpha * 0.34f).coerceIn(0f, 0.34f)),
+        modifier = Modifier
+          .size(size)
+          .offset(x = shadowOffsetX * 1.15f, y = shadowOffsetY * 1.35f)
+          .graphicsLayer {
+            scaleX = 1.08f
+            scaleY = 1.08f
+          },
+      )
+      // Tighter near shadow silhouette
+      Icon(
+        imageVector = imageVector,
+        contentDescription = null,
+        tint = shadowColor.copy(alpha = (shadowColor.alpha * 0.58f).coerceIn(0f, 0.48f)),
+        modifier = Modifier
+          .size(size)
+          .offset(x = shadowOffsetX * 0.65f, y = shadowOffsetY * 0.72f)
+          .graphicsLayer {
+            scaleX = 1.02f
+            scaleY = 1.02f
+          },
+      )
+    }
+    // Crisp foreground icon (only layer carrying TalkBack semantics)
+    Icon(
+      imageVector = imageVector,
+      contentDescription = contentDescription,
+      tint = tint,
+      modifier = Modifier.size(size),
+    )
+  }
+}
+
 @Composable
 fun MostajelBrandLogo(
   monochromeWhite: Boolean = false,
   modifier: Modifier = Modifier,
 ) {
+  if (!monochromeWhite) {
+    Image(
+      painter = painterResource(id = R.drawable.img_mostajel_launcher_3d_1797944062886),
+      contentDescription = "Mosta'jel 3D logo",
+      contentScale = ContentScale.Crop,
+      modifier = modifier,
+    )
+    return
+  }
   Canvas(modifier = modifier) {
     val w = size.width
     val h = size.height

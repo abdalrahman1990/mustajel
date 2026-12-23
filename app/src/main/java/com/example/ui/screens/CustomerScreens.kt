@@ -59,6 +59,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -104,8 +105,11 @@ import com.example.ui.components.PaymentGatewayTopUpSheet
 import com.example.ui.components.PrimaryActionButton
 import com.example.ui.components.ProviderReviewDirectory
 import com.example.ui.components.ProviderReviewsBottomSheet
+import com.example.ui.components.LiveSaudiFleetEntryCard
+import com.example.ui.components.SaudiLiveGoogleMapTracker
 import com.example.ui.components.SecondaryOutlineButton
 import com.example.ui.components.Service3DIcon
+import com.example.ui.components.SoftShadowIcon
 import com.example.ui.components.SubScreenHeader
 import com.example.ui.components.ThreeTapStepStrip
 import com.example.ui.components.WalletTransactionRow
@@ -156,6 +160,7 @@ import com.example.ui.components.RatingQuickTags
 import com.example.ui.model.OrderSummaryUi
 import androidx.core.content.ContextCompat
 import com.example.domain.DemandZoneCategory
+import com.example.domain.LiveFleetCategory
 import com.example.domain.OrderLifecycleEngine
 import com.example.domain.RiyadhPlace
 import com.example.domain.RiyadhPlacesCatalog
@@ -201,6 +206,7 @@ fun CustomerHomeScreen(
   onQuickOpenDiscovery: (ProviderSearchMethod) -> Unit,
   onOpenActiveOrder: () -> Unit,
   onOpenOtpLogin: () -> Unit,
+  onOpenLiveFleet: () -> Unit = {},
 ) {
   val strings = LocalAppStrings.current
   val ext = LocalMostajelColors.current
@@ -291,13 +297,14 @@ fun CustomerHomeScreen(
               )
             }
             if (searchQuery.isNotEmpty()) {
-              Icon(
+              SoftShadowIcon(
                 imageVector = Icons.Filled.Clear,
                 contentDescription = "Clear",
                 tint = ext.mutedText,
+                size = 18.dp,
+                shadowColor = Color.Black.copy(alpha = 0.14f),
                 modifier = Modifier
                   .minimumInteractiveComponentSize()
-                  .size(18.dp)
                   .clickable { searchQuery = "" },
               )
             }
@@ -354,7 +361,13 @@ fun CustomerHomeScreen(
                     .background(soft),
                   contentAlignment = Alignment.Center,
                 ) {
-                  Icon(icon, contentDescription = label, tint = accent, modifier = Modifier.size(14.dp))
+                  SoftShadowIcon(
+                    imageVector = icon,
+                    contentDescription = label,
+                    tint = accent,
+                    size = 14.dp,
+                    shadowColor = accent.copy(alpha = 0.26f),
+                  )
                 }
                 Text(
                   text = label,
@@ -437,11 +450,12 @@ fun CustomerHomeScreen(
                   verticalAlignment = Alignment.CenterVertically,
                   horizontalArrangement = Arrangement.spacedBy(5.dp),
                 ) {
-                  Icon(
+                  SoftShadowIcon(
                     imageVector = Icons.Filled.LocationOn,
                     contentDescription = null,
                     tint = Color(0xFF5EEAD4),
-                    modifier = Modifier.size(14.dp),
+                    size = 14.dp,
+                    shadowColor = Color.Black.copy(alpha = 0.34f),
                   )
                   Text(
                     text = if (isAr) state.pickupAddressAr else state.pickupAddressEn,
@@ -546,6 +560,14 @@ fun CustomerHomeScreen(
             }
           }
         }
+      }
+
+      // Real-Time Saudi Fleet Tracking Entry Card (Google Maps Live)
+      item {
+        LiveSaudiFleetEntryCard(
+          lang = state.lang,
+          onClick = onOpenLiveFleet,
+        )
       }
 
       // Popular Services Header + Category Filter Chips + 2-Column Tile Grid
@@ -852,11 +874,12 @@ fun CustomerHomeScreen(
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-      Icon(
+      SoftShadowIcon(
         imageVector = Icons.Filled.Bolt,
         contentDescription = null,
         tint = Color(0xFFF6DF95),
-        modifier = Modifier.size(18.dp),
+        size = 18.dp,
+        shadowColor = Color.Black.copy(alpha = 0.36f),
       )
       Text(
         text = if (isAr) "احجز الآن" else "Book Now",
@@ -1126,7 +1149,16 @@ fun CustomerOrderConfirmScreen(
                 FilterChip(
                   selected = state.providerSearchMethod == method,
                   onClick = { onSelectSearchMethod(method) },
-                  leadingIcon = { Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                  leadingIcon = {
+                    val tint = LocalContentColor.current
+                    SoftShadowIcon(
+                      imageVector = icon,
+                      contentDescription = null,
+                      tint = tint,
+                      size = 16.dp,
+                      shadowColor = Color.Black.copy(alpha = if (state.providerSearchMethod == method) 0.22f else 0.14f),
+                    )
+                  },
                   label = { Text(if (isAr) method.labelAr else method.labelEn) },
                   modifier = Modifier.testTag("search_method_${method.name.lowercase()}"),
                 )
@@ -1171,12 +1203,14 @@ fun CustomerOrderConfirmScreen(
                   )
                 }
                 if (state.providerSearchQuery.isNotEmpty()) {
-                  Icon(
+                  SoftShadowIcon(
                     imageVector = Icons.Filled.Clear,
                     contentDescription = "Clear search",
                     tint = ext.mutedText,
+                    size = 18.dp,
+                    shadowColor = Color.Black.copy(alpha = 0.14f),
                     modifier = Modifier
-                      .size(18.dp)
+                      .minimumInteractiveComponentSize()
                       .clickable { onSearchQueryChange("") }
                       .testTag("btn_clear_provider_search"),
                   )
@@ -1342,7 +1376,13 @@ fun CustomerOrderConfirmScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                   ) {
-                    Icon(Icons.Filled.Clear, contentDescription = null, tint = ext.actionOrange, modifier = Modifier.size(14.dp))
+                    SoftShadowIcon(
+                      imageVector = Icons.Filled.Clear,
+                      contentDescription = null,
+                      tint = ext.actionOrange,
+                      size = 14.dp,
+                      shadowColor = ext.actionOrange.copy(alpha = 0.26f),
+                    )
                     Text(
                       text = if (isAr) "إعادة ضبط" else "Reset",
                       style = MaterialTheme.typography.labelSmall,
@@ -1396,7 +1436,16 @@ fun CustomerOrderConfirmScreen(
                 FilterChip(
                   selected = state.providerSortMode == mode,
                   onClick = { onSelectSortMode(mode) },
-                  leadingIcon = { Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                  leadingIcon = {
+                    val tint = LocalContentColor.current
+                    SoftShadowIcon(
+                      imageVector = icon,
+                      contentDescription = null,
+                      tint = tint,
+                      size = 16.dp,
+                      shadowColor = Color.Black.copy(alpha = if (state.providerSortMode == mode) 0.22f else 0.14f),
+                    )
+                  },
                   label = { Text(label) },
                   modifier = Modifier.testTag("sort_mode_${mode.name.lowercase()}"),
                 )
@@ -1423,7 +1472,18 @@ fun CustomerOrderConfirmScreen(
                 FilterChip(
                   selected = state.providerTypeFilter == typeFilter,
                   onClick = { onSelectTypeFilter(typeFilter) },
-                  leadingIcon = icon?.let { { Icon(it, contentDescription = null, modifier = Modifier.size(15.dp)) } },
+                  leadingIcon = icon?.let {
+                    {
+                      val tint = LocalContentColor.current
+                      SoftShadowIcon(
+                        imageVector = it,
+                        contentDescription = null,
+                        tint = tint,
+                        size = 15.dp,
+                        shadowColor = Color.Black.copy(alpha = if (state.providerTypeFilter == typeFilter) 0.22f else 0.14f),
+                      )
+                    }
+                  },
                   label = { Text(if (isAr) typeFilter.labelAr else typeFilter.labelEn) },
                   modifier = Modifier.testTag("filter_type_${typeFilter.name.lowercase()}"),
                 )
@@ -1431,14 +1491,32 @@ fun CustomerOrderConfirmScreen(
               FilterChip(
                 selected = state.filterMinRating48,
                 onClick = onToggleMinRating48,
-                leadingIcon = { Icon(Icons.Filled.Star, contentDescription = null, modifier = Modifier.size(15.dp)) },
+                leadingIcon = {
+                  val tint = LocalContentColor.current
+                  SoftShadowIcon(
+                    imageVector = Icons.Filled.Star,
+                    contentDescription = null,
+                    tint = tint,
+                    size = 15.dp,
+                    shadowColor = Color.Black.copy(alpha = if (state.filterMinRating48) 0.22f else 0.14f),
+                  )
+                },
                 label = { Text("4.8+") },
                 modifier = Modifier.testTag("filter_min_rating_48"),
               )
               FilterChip(
                 selected = state.filterUnder15Mins,
                 onClick = onToggleUnder15Mins,
-                leadingIcon = { Icon(Icons.Filled.Schedule, contentDescription = null, modifier = Modifier.size(15.dp)) },
+                leadingIcon = {
+                  val tint = LocalContentColor.current
+                  SoftShadowIcon(
+                    imageVector = Icons.Filled.Schedule,
+                    contentDescription = null,
+                    tint = tint,
+                    size = 15.dp,
+                    shadowColor = Color.Black.copy(alpha = if (state.filterUnder15Mins) 0.22f else 0.14f),
+                  )
+                },
                 label = { Text(if (isAr) "≤ ١٥ د" else "≤ 15 min") },
                 modifier = Modifier.testTag("filter_under_15_min"),
               )
@@ -1567,11 +1645,12 @@ fun CustomerOrderConfirmScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                   ) {
-                    Icon(
+                    SoftShadowIcon(
                       imageVector = Icons.Filled.Star,
                       contentDescription = null,
                       tint = ext.warningAmber,
-                      modifier = Modifier.size(14.dp),
+                      size = 14.dp,
+                      shadowColor = ext.warningAmber.copy(alpha = 0.30f),
                     )
                     Text(
                       text = if (isAr) "${provider.rating} • مراجعات" else "${provider.rating} • Reviews",
@@ -1617,7 +1696,13 @@ fun CustomerOrderConfirmScreen(
                   verticalAlignment = Alignment.CenterVertically,
                   horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                  Icon(Icons.Filled.MyLocation, contentDescription = null, tint = ext.actionOrange, modifier = Modifier.size(15.dp))
+                  SoftShadowIcon(
+                    imageVector = Icons.Filled.MyLocation,
+                    contentDescription = null,
+                    tint = ext.actionOrange,
+                    size = 15.dp,
+                    shadowColor = ext.actionOrange.copy(alpha = 0.26f),
+                  )
                   Text(if (isAr) "موقعي GPS" else "Use GPS", style = MaterialTheme.typography.labelSmall, color = ext.actionOrange)
                 }
               }
@@ -2008,14 +2093,23 @@ fun CustomerLiveTrackingScreen(
       verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
       item {
-        InteractiveMapPreview(
-          showDropoff = order.serviceSlug == "towing",
-          radiusKm = order.radiusKm,
-          etaMins = order.etaMins,
-          animatePulse = order.status == OrderStatus.ON_THE_WAY || order.status == OrderStatus.ACCEPTED,
-          lat = state.pickupLat,
-          lng = state.pickupLng,
-          slaCreditPct = state.slaLateCreditPct,
+        SaudiLiveGoogleMapTracker(
+          lang = state.lang,
+          isDarkMode = state.darkMode,
+          customerLat = state.pickupLat,
+          customerLng = state.pickupLng,
+          dropoffLat = if (order.serviceSlug == "towing") state.dropoffLat else null,
+          dropoffLng = if (order.serviceSlug == "towing") state.dropoffLng else null,
+          activeOrderCode = order.code,
+          initialCategory = if (order.serviceSlug == "towing") {
+            LiveFleetCategory.TOW_TRUCK
+          } else {
+            LiveFleetCategory.MAINTENANCE
+          },
+          mapHeight = 290.dp,
+          showCitySelector = true,
+          showCategoryFilter = true,
+          showSelectedUnitCard = true,
         )
       }
 
@@ -2063,7 +2157,13 @@ fun CustomerLiveTrackingScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
               ) {
-                Icon(Icons.AutoMirrored.Filled.Chat, contentDescription = strings.chatTitle, tint = ext.actionOrange, modifier = Modifier.size(18.dp))
+                SoftShadowIcon(
+                  imageVector = Icons.AutoMirrored.Filled.Chat,
+                  contentDescription = strings.chatTitle,
+                  tint = ext.actionOrange,
+                  size = 18.dp,
+                  shadowColor = ext.actionOrange.copy(alpha = 0.26f),
+                )
                 Text(if (isAr) "محادثة" else "Chat", color = ext.actionOrange, style = MaterialTheme.typography.labelMedium)
               }
             }
@@ -2359,10 +2459,12 @@ fun CustomerCheckoutScreen(
                 onClick = onDismissRatingFeedback,
                 modifier = Modifier.testTag("btn_dismiss_rating_feedback"),
               ) {
-                Icon(
+                SoftShadowIcon(
                   imageVector = Icons.Filled.Close,
                   contentDescription = if (isAr) "إغلاق" else "Dismiss",
                   tint = ext.successGreen,
+                  size = 24.dp,
+                  shadowColor = ext.successGreen.copy(alpha = 0.24f),
                 )
               }
             }
@@ -2444,11 +2546,12 @@ fun CustomerCheckoutScreen(
                   onClick = { onSetRating(star) },
                   modifier = Modifier.testTag("star_rating_$star"),
                 ) {
-                  Icon(
+                  SoftShadowIcon(
                     imageVector = Icons.Filled.Star,
                     contentDescription = "$star",
                     tint = if (star <= state.selectedRating) ext.warningAmber else MaterialTheme.colorScheme.outline,
-                    modifier = Modifier.size(34.dp),
+                    size = 34.dp,
+                    shadowColor = if (star <= state.selectedRating) ext.warningAmber.copy(alpha = 0.34f) else Color.Black.copy(alpha = 0.12f),
                   )
                 }
               }
@@ -2485,7 +2588,13 @@ fun CustomerCheckoutScreen(
                 .defaultMinSize(minHeight = 48.dp)
                 .testTag("btn_open_checkout_rating_sheet"),
             ) {
-              Icon(Icons.Filled.RateReview, contentDescription = null, modifier = Modifier.size(18.dp))
+              SoftShadowIcon(
+                imageVector = Icons.Filled.RateReview,
+                contentDescription = null,
+                tint = LocalContentColor.current,
+                size = 18.dp,
+                shadowColor = Color.Black.copy(alpha = 0.18f),
+              )
               Spacer(Modifier.width(8.dp))
               Text(
                 if (existingRating != null) {
@@ -2596,10 +2705,12 @@ fun CustomerOrdersScreen(
               onClick = onDismissRatingFeedback,
               modifier = Modifier.testTag("btn_dismiss_rating_feedback"),
             ) {
-              Icon(
+              SoftShadowIcon(
                 imageVector = Icons.Filled.Close,
                 contentDescription = if (isAr) "إغلاق" else "Dismiss",
                 tint = ext.successGreen,
+                size = 24.dp,
+                shadowColor = ext.successGreen.copy(alpha = 0.24f),
               )
             }
           }
@@ -2775,7 +2886,13 @@ fun CustomerOrdersScreen(
                         .defaultMinSize(minHeight = 48.dp)
                         .testTag("btn_rate_order_${order.code}"),
                     ) {
-                      Icon(Icons.Filled.Star, contentDescription = null, modifier = Modifier.size(16.dp), tint = ext.warningAmber)
+                      SoftShadowIcon(
+                        imageVector = Icons.Filled.Star,
+                        contentDescription = null,
+                        tint = ext.warningAmber,
+                        size = 16.dp,
+                        shadowColor = ext.warningAmber.copy(alpha = 0.30f),
+                      )
                       Spacer(Modifier.width(6.dp))
                       Text(if (isAr) "قيّم الخدمة" else "Rate & Review")
                     }
@@ -2957,7 +3074,13 @@ fun CustomerWalletScreen(
                   horizontalArrangement = Arrangement.Center,
                   verticalAlignment = Alignment.CenterVertically,
                 ) {
-                  Icon(Icons.Filled.Add, contentDescription = null, tint = ext.actionOrange, modifier = Modifier.size(16.dp))
+                  SoftShadowIcon(
+                    imageVector = Icons.Filled.Add,
+                    contentDescription = null,
+                    tint = ext.actionOrange,
+                    size = 16.dp,
+                    shadowColor = ext.actionOrange.copy(alpha = 0.25f),
+                  )
                   Text("$amt ${strings.currencySar}", color = ext.actionOrange, style = MaterialTheme.typography.labelLarge)
                 }
               }
@@ -2996,7 +3119,13 @@ fun CustomerWalletScreen(
                   onClick = onDismissWalletFeedback,
                   modifier = Modifier.testTag("btn_dismiss_wallet_feedback"),
                 ) {
-                  Icon(Icons.Filled.Close, contentDescription = if (isAr) "إغلاق" else "Dismiss", tint = bannerTint, modifier = Modifier.size(18.dp))
+                  SoftShadowIcon(
+                    imageVector = Icons.Filled.Close,
+                    contentDescription = if (isAr) "إغلاق" else "Dismiss",
+                    tint = bannerTint,
+                    size = 18.dp,
+                    shadowColor = bannerTint.copy(alpha = 0.24f),
+                  )
                 }
               }
             }

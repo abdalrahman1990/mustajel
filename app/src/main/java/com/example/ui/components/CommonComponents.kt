@@ -243,20 +243,20 @@ fun MostajelTopHeader(
       ) {
         Surface(
           shape = RoundedCornerShape(13.dp),
-          color = if (darkMode) Color(0xFF0E2521) else ext.brandNavy,
-          shadowElevation = 2.dp,
+          color = Color(0xFF091C16),
+          shadowElevation = 4.dp,
           border = BorderStroke(
-            width = 0.9.dp,
-            color = if (darkMode) ext.actionGradientEnd.copy(alpha = 0.40f) else ext.warningAmber.copy(alpha = 0.45f),
+            width = 1.dp,
+            color = if (darkMode) ext.actionGradientEnd.copy(alpha = 0.48f) else ext.warningAmber.copy(alpha = 0.55f),
           ),
-          modifier = Modifier.size(38.dp),
+          modifier = Modifier.size(40.dp),
         ) {
-          Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-            MostajelBrandLogo(
-              monochromeWhite = true,
-              modifier = Modifier.size(24.dp),
-            )
-          }
+          MostajelBrandLogo(
+            monochromeWhite = false,
+            modifier = Modifier
+              .fillMaxSize()
+              .clip(RoundedCornerShape(12.dp)),
+          )
         }
         Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
           Text(
@@ -321,7 +321,7 @@ fun MostajelTopHeader(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
           ) {
-            Icon(
+            SoftShadowIcon(
               imageVector = when {
                 activeAccount == null -> Icons.Filled.Lock
                 isProvider -> Icons.Filled.Build
@@ -329,7 +329,9 @@ fun MostajelTopHeader(
               },
               contentDescription = strings.accountsAuthTitle,
               tint = accPillFg,
-              modifier = Modifier.size(13.dp),
+              shadowColor = accPillFg.copy(alpha = 0.28f),
+              shadowOffsetY = 1.2.dp,
+              size = 13.dp,
             )
             Text(
               text = accBadgeText,
@@ -344,11 +346,13 @@ fun MostajelTopHeader(
           onClick = onOpenDesignSystem,
           modifier = Modifier.testTag("btn_open_design_system"),
         ) {
-          Icon(
+          SoftShadowIcon(
             imageVector = Icons.Filled.Palette,
             contentDescription = strings.designSystemTitle,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(19.dp),
+            shadowColor = Color.Black.copy(alpha = 0.18f),
+            shadowOffsetY = 1.4.dp,
+            size = 19.dp,
           )
         }
         Box {
@@ -356,11 +360,13 @@ fun MostajelTopHeader(
             onClick = onOpenNotifications,
             modifier = Modifier.testTag("btn_open_notifications"),
           ) {
-            Icon(
+            SoftShadowIcon(
               imageVector = Icons.Filled.Notifications,
               contentDescription = strings.notificationsTitle,
               tint = MaterialTheme.colorScheme.onSurface,
-              modifier = Modifier.size(20.dp),
+              shadowColor = Color.Black.copy(alpha = 0.18f),
+              shadowOffsetY = 1.4.dp,
+              size = 20.dp,
             )
           }
           if (unreadNotifications > 0) {
@@ -378,11 +384,13 @@ fun MostajelTopHeader(
           onClick = onToggleDark,
           modifier = Modifier.testTag("btn_toggle_dark_mode"),
         ) {
-          Icon(
+          SoftShadowIcon(
             imageVector = if (darkMode) Icons.Filled.LightMode else Icons.Filled.DarkMode,
             contentDescription = "Theme",
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(19.dp),
+            shadowColor = if (darkMode) ext.warningAmber.copy(alpha = 0.30f) else Color.Black.copy(alpha = 0.18f),
+            shadowOffsetY = 1.4.dp,
+            size = 19.dp,
           )
         }
         Surface(
@@ -438,10 +446,13 @@ fun SubScreenHeader(
           onClick = onBack,
           modifier = Modifier.testTag("btn_subscreen_back"),
         ) {
-          Icon(
+          SoftShadowIcon(
             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
             contentDescription = "Back",
             tint = MaterialTheme.colorScheme.onBackground,
+            shadowColor = Color.Black.copy(alpha = 0.16f),
+            shadowOffsetY = 1.4.dp,
+            size = 24.dp,
           )
         }
       } else {
@@ -919,7 +930,14 @@ fun InteractiveMapPreview(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
       ) {
-        Icon(Icons.Filled.Map, contentDescription = null, tint = ext.brandNavy, modifier = Modifier.size(14.dp))
+        SoftShadowIcon(
+          imageVector = Icons.Filled.Map,
+          contentDescription = null,
+          tint = ext.brandNavy,
+          shadowColor = ext.brandNavy.copy(alpha = 0.25f),
+          shadowOffsetY = 1.2.dp,
+          size = 14.dp,
+        )
         Text(text = "Maps", style = MaterialTheme.typography.labelSmall, color = ext.brandNavy)
       }
     }
@@ -1108,11 +1126,13 @@ fun InteractiveProviderSearchMap(
           verticalAlignment = Alignment.CenterVertically,
           horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-          Icon(
+          SoftShadowIcon(
             imageVector = Icons.Filled.Whatshot,
             contentDescription = if (isAr) "تبديل خريطة الحرارة" else "Toggle heatmap",
             tint = if (heatmapEnabled) Color.White else ext.mutedText,
-            modifier = Modifier.size(14.dp),
+            shadowColor = if (heatmapEnabled) Color.Black.copy(alpha = 0.32f) else Color.Black.copy(alpha = 0.15f),
+            shadowOffsetY = 1.2.dp,
+            size = 14.dp,
           )
           Text(
             text = if (isAr) "خريطة الحرارة" else "Heatmap",
@@ -1139,11 +1159,13 @@ fun InteractiveProviderSearchMap(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
           ) {
-            Icon(
+            SoftShadowIcon(
               imageVector = if (scope == MapScopeMode.SAUDI_ARABIA) Icons.Filled.Public else Icons.Filled.MyLocation,
               contentDescription = if (isAr) scope.labelAr else scope.labelEn,
               tint = if (active) Color.White else ext.brandNavy,
-              modifier = Modifier.size(13.dp),
+              shadowColor = if (active) Color.Black.copy(alpha = 0.30f) else ext.brandNavy.copy(alpha = 0.20f),
+              shadowOffsetY = 1.1.dp,
+              size = 13.dp,
             )
             Text(
               text = if (isAr) scope.labelAr else scope.labelEn,
@@ -1181,10 +1203,13 @@ fun InteractiveProviderSearchMap(
           selected = selected,
           onClick = { onSelectHeatmapCategory(cat) },
           leadingIcon = {
-            Icon(
+            SoftShadowIcon(
               imageVector = catIcon,
               contentDescription = if (isAr) cat.labelAr else cat.labelEn,
-              modifier = Modifier.size(16.dp),
+              tint = if (selected) Color.White else catColor,
+              shadowColor = if (selected) Color.Black.copy(alpha = 0.28f) else catColor.copy(alpha = 0.22f),
+              shadowOffsetY = 1.2.dp,
+              size = 16.dp,
             )
           },
           label = {
@@ -1689,7 +1714,14 @@ fun InteractiveProviderSearchMap(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
           ) {
-            Icon(Icons.Filled.Map, contentDescription = null, tint = Color(0xFF1A73E8), modifier = Modifier.size(14.dp))
+            SoftShadowIcon(
+              imageVector = Icons.Filled.Map,
+              contentDescription = null,
+              tint = Color(0xFF1A73E8),
+              shadowColor = Color(0xFF1A73E8).copy(alpha = 0.28f),
+              shadowOffsetY = 1.2.dp,
+              size = 14.dp,
+            )
             Text(text = if (isAr) "خرائط قوقل" else "Google Maps", style = MaterialTheme.typography.labelSmall, color = Color(0xFF1A73E8))
           }
         }
@@ -1988,7 +2020,14 @@ fun MostajelErrorView(
         shape = RoundedCornerShape(12.dp),
         colors = ButtonDefaults.buttonColors(containerColor = ext.brandNavy),
       ) {
-        Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+        SoftShadowIcon(
+          imageVector = Icons.Filled.Refresh,
+          contentDescription = null,
+          tint = Color.White,
+          shadowColor = Color.Black.copy(alpha = 0.34f),
+          shadowOffsetY = 1.4.dp,
+          size = 18.dp,
+        )
         Spacer(Modifier.width(6.dp))
         Text(strings.retryBtn)
       }

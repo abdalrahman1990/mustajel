@@ -71,6 +71,7 @@ import com.example.ui.components.MostajelCard
 import com.example.ui.components.PrimaryActionButton
 import com.example.ui.components.ProviderStatusPill
 import com.example.ui.components.SecondaryOutlineButton
+import com.example.ui.components.SoftShadowIcon
 import com.example.ui.components.SubScreenHeader
 import com.example.ui.i18n.AppLang
 import com.example.ui.i18n.LocalAppStrings
@@ -814,7 +815,13 @@ private fun ActiveAccountAuthorizationCard(
               horizontalArrangement = Arrangement.Center,
               verticalAlignment = Alignment.CenterVertically,
             ) {
-              Icon(Icons.Filled.Refresh, contentDescription = null, tint = roleAccent, modifier = Modifier.size(16.dp))
+              SoftShadowIcon(
+                imageVector = Icons.Filled.Refresh,
+                contentDescription = null,
+                tint = roleAccent,
+                size = 16.dp,
+                shadowColor = roleAccent.copy(alpha = 0.26f),
+              )
               Spacer(Modifier.width(5.dp))
               Text(
                 text = strings.refreshAuthBtn,
@@ -839,7 +846,13 @@ private fun ActiveAccountAuthorizationCard(
               horizontalArrangement = Arrangement.Center,
               verticalAlignment = Alignment.CenterVertically,
             ) {
-              Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(16.dp))
+              SoftShadowIcon(
+                imageVector = Icons.AutoMirrored.Filled.Logout,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.error,
+                size = 16.dp,
+                shadowColor = MaterialTheme.colorScheme.error.copy(alpha = 0.26f),
+              )
               Spacer(Modifier.width(5.dp))
               Text(
                 text = strings.signOutBtn,

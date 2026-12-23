@@ -21,3 +21,10 @@ admin-web/node_modules/
 admin-web/.next/
 admin-web/.env.local
 admin-web/.mostajel-admin-store.json
+admin-laravel/vendor/
+admin-laravel/.env
+admin-laravel/storage/logs/
+admin-laravel/storage/framework/cache/
+admin-laravel/storage/framework/sessions/
+admin-laravel/storage/framework/views/
+

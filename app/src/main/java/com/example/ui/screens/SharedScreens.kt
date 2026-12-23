@@ -74,6 +74,7 @@ import com.example.ui.components.PrimaryActionButton
 import com.example.ui.components.ProviderStatusPill
 import com.example.ui.components.SecondaryOutlineButton
 import com.example.ui.components.Service3DIcon
+import com.example.ui.components.SoftShadowIcon
 import com.example.ui.components.SubScreenHeader
 import com.example.ui.i18n.AppLang
 import com.example.ui.i18n.LocalAppStrings
@@ -366,10 +367,12 @@ fun NotificationsScreen(
               .heightIn(min = 48.dp)
               .testTag("btn_test_push_emergency"),
           ) {
-            Icon(
+            SoftShadowIcon(
               imageVector = Icons.Filled.Warning,
               contentDescription = null,
-              modifier = Modifier.size(18.dp),
+              tint = MaterialTheme.colorScheme.error,
+              size = 18.dp,
+              shadowColor = MaterialTheme.colorScheme.error.copy(alpha = 0.26f),
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
@@ -607,10 +610,12 @@ fun NotificationsScreen(
                       .heightIn(min = 48.dp)
                       .testTag("btn_channel_settings_${ch.id}"),
                   ) {
-                    Icon(
+                    SoftShadowIcon(
                       imageVector = Icons.Filled.Settings,
                       contentDescription = if (isAr) "إعدادات القناة" else "Channel settings",
-                      modifier = Modifier.size(16.dp),
+                      tint = MaterialTheme.colorScheme.primary,
+                      size = 16.dp,
+                      shadowColor = Color.Black.copy(alpha = 0.16f),
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
@@ -737,7 +742,13 @@ fun OrderChatScreen(
           .background(ext.actionOrangeSoft)
           .testTag("btn_attach_chat_photo"),
       ) {
-        Icon(Icons.Filled.AttachFile, contentDescription = if (state.lang == AppLang.AR) "إرفاق صورة" else "Attach Photo", tint = ext.actionOrange)
+        SoftShadowIcon(
+          imageVector = Icons.Filled.AttachFile,
+          contentDescription = if (state.lang == AppLang.AR) "إرفاق صورة" else "Attach Photo",
+          tint = ext.actionOrange,
+          size = 22.dp,
+          shadowColor = ext.actionOrange.copy(alpha = 0.26f),
+        )
       }
       OutlinedTextField(
         value = draft,
@@ -760,7 +771,13 @@ fun OrderChatScreen(
           .background(ext.actionOrange)
           .testTag("btn_send_chat"),
       ) {
-        Icon(Icons.AutoMirrored.Filled.Send, contentDescription = strings.sendMessage, tint = Color.White)
+        SoftShadowIcon(
+          imageVector = Icons.AutoMirrored.Filled.Send,
+          contentDescription = strings.sendMessage,
+          tint = Color.White,
+          size = 22.dp,
+          shadowColor = Color.Black.copy(alpha = 0.32f),
+        )
       }
     }
   }
